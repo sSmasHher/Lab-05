@@ -10,6 +10,7 @@
 #include <map>
 #include <sstream>
 #include <algorithm>
+#include <cctype>
 
 using namespace std;
 
@@ -64,13 +65,13 @@ int main() {
     ostringstream result;
 
     cin >> valueCount;
-    if (!cin || valueCount < 0 || valueCount > maxRecordCount) {
+    if (!cin || (!cin.eof() && !isspace(cin.peek())) || valueCount < 0 || valueCount > maxRecordCount) {
       cout << "INVALID\n";
       return 1;
     }
     for (int valueIndex = 0; valueIndex < valueCount; ++valueIndex) {
       cin >> value;
-      if (!cin || value < -maxValue || value > maxValue) {
+      if (!cin || (!cin.eof() && !isspace(cin.peek())) || value < -maxValue || value > maxValue) {
         cout << "INVALID\n";
         return 1;
       }
@@ -92,18 +93,28 @@ int main() {
     }
   } else if (part == "C") {
     map<string, int> values;
-    string key;
+    string key, countText, pairText;
+    istringstream countInput, pairInput;
+    char extraSymbol;
     int pairCount, value, positiveCount = 0;
     map<string, int>::iterator valueIterator;
 
-    cin >> pairCount;
-    if (!cin || pairCount < 0 || pairCount > maxRecordCount) {
+    getline(cin, countText);
+    countInput.str(countText);
+    if (!(countInput >> pairCount) || (countInput >> extraSymbol)
+      || pairCount < 0 || pairCount > maxRecordCount) {
       cout << "INVALID\n";
       return 1;
     }
     for (int pairIndex = 0; pairIndex < pairCount; ++pairIndex) {
-      cin >> key >> value;
-      if (!cin || key.size() > maxKeyLength || value < -maxValue || value > maxValue) {
+      if (!getline(cin, pairText)) {
+        cout << "INVALID\n";
+        return 1;
+      }
+      pairInput.clear();
+      pairInput.str(pairText);
+      if (!(pairInput >> key >> value) || (pairInput >> extraSymbol)
+        || key.size() > maxKeyLength || value < -maxValue || value > maxValue) {
         cout << "INVALID\n";
         return 1;
       }
